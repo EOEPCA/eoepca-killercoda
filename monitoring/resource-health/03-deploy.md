@@ -14,8 +14,7 @@ helm repo add eoepca-dev https://eoepca.github.io/helm-charts-dev/
 helm repo update eoepca-dev
 ```{{exec}}
 
-Now deploy the Resource Health BB using the generated values and the
-Localcoda-specific compatibility values:
+Now deploy the Resource Health BB using the generated values and the Localcoda-specific compatibility values:
 
 ```
 helm upgrade -i resource-health eoepca-dev/resource-health-reference-deployment \
@@ -25,11 +24,9 @@ helm upgrade -i resource-health eoepca-dev/resource-health-reference-deployment 
   -n resource-health --create-namespace
 ```{{exec}}
 
-The additional values disable the OpenSearch sysctl init container because
-Localcoda cannot change host kernel settings.
+The additional values disable the OpenSearch sysctl init container because Localcoda cannot change host kernel settings.
 
-Wait for OpenSearch and the remaining deployments. OpenSearch initialises its
-security configuration automatically on a fresh data volume:
+Wait for OpenSearch and the remaining deployments. OpenSearch initialises its security configuration automatically on a fresh data volume:
 
 ```
 kubectl rollout status statefulset/resource-health-opensearch \

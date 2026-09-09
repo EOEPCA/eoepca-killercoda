@@ -1,13 +1,11 @@
 
-Before deploying the Resource Health building block, configure it with the
-Deployment Guide script:
+Before deploying the Resource Health building block, configure it with the Deployment Guide script:
 
 ```bash
 bash configure-resource-health.sh
 ```{{exec}}
 
-The shared domain/storage/TLS questions were already answered in the previous step. This
-script only asks about settings specific to Resource Health.
+The shared domain/storage/TLS questions were already answered in the previous step. This script only asks about settings specific to Resource Health.
 
 The internal cluster issuer is already configured. Keep the existing value:
 ```

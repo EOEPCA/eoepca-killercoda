@@ -23,9 +23,7 @@ curl -sS "http://resource-health.eoepca.local/api/healthchecks/v1/check_template
 
 ### Create a health check
 
-Create a scheduled check for the mock service included in the Resource Health
-deployment. Using an in-cluster target keeps this workshop independent of
-external internet access:
+Create a scheduled check for the mock service included in the Resource Health deployment. Using an in-cluster target keeps this workshop independent of external internet access:
 
 ```bash
 cat <<'EOF' > healthcheck-mock.json
@@ -72,8 +70,7 @@ kubectl get cronjob "$CHECK_ID" -n resource-health
 
 ### Run the check now
 
-Rather than waiting for the five-minute schedule, create a one-off Job from the
-CronJob:
+Rather than waiting for the five-minute schedule, create a one-off Job from the CronJob:
 
 ```bash
 kubectl delete job manual-mock-check -n resource-health --ignore-not-found
@@ -101,14 +98,11 @@ Query the Telemetry API:
 curl -sS "http://resource-health.eoepca.local/api/telemetry/v1/spans" | jq
 ```{{exec}}
 
-Look for `mock-service-check` in the response. OpenTelemetry batches results
-before writing them to OpenSearch. If the result has not appeared yet, run the
-command again after a few seconds.
+Look for `mock-service-check` in the response. OpenTelemetry batches results before writing them to OpenSearch. If the result has not appeared yet, run the command again after a few seconds.
 
 ### Compare a failed check
 
-Create a check for a missing page on the same mock service. It expects HTTP 200,
-but the service returns 404:
+Create a check for a missing page on the same mock service. It expects HTTP 200, but the service returns 404:
 
 ```bash
 cat <<'EOF' > healthcheck-missing.json
@@ -148,9 +142,7 @@ kubectl logs job/manual-missing-check -n resource-health --all-containers \
   | tail -30
 ```{{exec}}
 
-The pytest summary should report `1 failed`, with HTTP 404 instead of 200.
-The runner records test failures without failing the Kubernetes Job: a completed
-Job means the runner finished, not that the monitored service passed its check.
+The pytest summary should report `1 failed`, with HTTP 404 instead of 200. The runner records test failures without failing the Kubernetes Job: a completed Job means the runner finished, not that the monitored service passed its check.
 
 Query the recorded results again:
 
@@ -163,11 +155,7 @@ yet, repeat the request after a few seconds.
 
 ### Inspect the dashboard
 
-Open the [Resource Health dashboard]({{TRAFFIC_HOST1_81}}). Compare
-`mock-service-check` with `mock-missing-page-check`, then open each check to
-inspect its recorded run and test result. The missing-page check should show
-`FAIL 1` and `assert 404 == 200`; the original check should show `PASS 1`.
-Refresh after a few seconds if telemetry is still arriving.
+Open the [Resource Health dashboard]({{TRAFFIC_HOST1_81}}). Compare `mock-service-check` with `mock-missing-page-check`, then open each check to inspect its recorded run and test result. The missing-page check should show `FAIL 1` and `assert 404 == 200`; the original check should show `PASS 1`. Refresh after a few seconds if telemetry is still arriving.
 
 List the registered checks and their schedules:
 
@@ -193,5 +181,4 @@ The API also removes its CronJob:
 kubectl get cronjobs -n resource-health
 ```{{exec}}
 
-Keep `mock-service-check` running. It continues to check the mock service every
-five minutes, so you can follow later results in the dashboard.
+Keep `mock-service-check` running. It continues to check the mock service every five minutes, so you can follow later results in the dashboard.
