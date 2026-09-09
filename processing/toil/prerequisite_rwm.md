@@ -1,6 +1,6 @@
 A ReadWriteMany Storage Class is a prerequisite for ZOO-Project.
 
-This is not provided by every Kubernetes CSI storage driver or cloud service. It can be installed as described in the [EOEPCA prerequisites tutorial](../../prerequisites).
+This is not provided by every Kubernetes CSI storage driver or cloud service. It can be installed as described in the [EOEPCA prerequisites tutorial](https://killercoda.com/eoepca/scenario/prerequisites).
 
 Here we have installed a `standard`{{}} StorageClass that supports ReadWriteMany. Check that it works by creating a temporary persistent volume claim:
 
@@ -20,9 +20,10 @@ spec:
 EOF
 ```{{exec}}
 
-Check that the claim has reached the `Bound` status and reports the `RWX` access mode:
+Wait for the claim to bind, and check that it reports the `RWX` access mode:
 
 ```
+kubectl wait --for=jsonpath='{.status.phase}'=Bound pvc/test-rwx-pvc --timeout=60s
 kubectl get pvc test-rwx-pvc
 ```{{exec}}
 
