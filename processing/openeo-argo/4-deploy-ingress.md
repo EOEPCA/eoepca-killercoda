@@ -8,7 +8,7 @@ kubectl apply -f generated-ingress.yaml
 
 ### Create the Keycloak client
 
-The OpenEO API validates OIDC bearer tokens itself, so it needs a Keycloak client to check tokens against. `configure-openeo-argo.sh` already rendered `generated-iam.yaml` - a Crossplane `Client` CRD for the client, plus a `ClientDefaultScopes` override so its tokens carry the `profile`/`email`/`roles`/`basic` scopes:
+The OpenEO API validates OIDC bearer tokens itself, so it needs a Keycloak client to check tokens against. `configure-openeo-argo.sh` already rendered `generated-iam.yaml` - a Crossplane `Client` CRD for the client, the two `eduperson` client scopes the backend can use for OIDC policies, and a `ClientDefaultScopes` override that assigns them:
 
 ```bash
 kubectl apply -f generated-iam.yaml
@@ -29,4 +29,4 @@ while [[ $(curl -s -o /dev/null -w "%{http_code}" -L http://openeo-argo.eoepca.l
 curl -s -L http://openeo-argo.eoepca.local/openeo/1.1.0 | jq '{title, api_version, backend_version}'
 ```{{exec}}
 
-The OpenEO ingress is also available through the Localcoda proxy at [this link]({{TRAFFIC_HOST1_81}}).
+The OpenEO ingress is also available through the Localcoda proxy at [this link]({{TRAFFIC_HOST1_81}}/openeo/1.1.0/).
