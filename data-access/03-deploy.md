@@ -13,7 +13,7 @@ The Data Access BB uses PostgreSQL with PostGIS and pgSTAC extensions. We'll dep
 
 ```
 helm upgrade --install pgo oci://registry.developers.crunchydata.com/crunchydata/pgo \
-  --version 5.8.8 \
+  --version 6.0.1 \
   --namespace data-access \
   --create-namespace \
   --values postgres/generated-values.yaml \
@@ -64,6 +64,7 @@ git clone --depth 1 --branch titiler-openeo-v0.12.0 https://github.com/sentinel-
 helm upgrade -i titiler-openeo /tmp/titiler-openeo/deployment/k8s/charts \
   --namespace data-access \
   --values titiler-openeo/generated-values.yaml
+rm -rf /tmp/titiler-openeo
 ```{{exec}}
 
 ### Create Ingress
@@ -111,7 +112,7 @@ Finally, verify every ingress route used in this tutorial, including the STAC Ma
 for path in / stac/ raster/ vector/ multidim/ manager/ browser/ openeo/; do
   curl -fsS -o /dev/null \
     -w "${path} -> HTTP %{http_code}\n" \
-    "${EOAPI_PUBLIC_URL}/${path}"
+    "http://eoapi.eoepca.local/${path}"
 done
 ```{{exec}}
 

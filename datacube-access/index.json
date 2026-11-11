@@ -1,6 +1,6 @@
 {
-  "title": "EOEPCA Datacube Access BB",
-  "description": "Access multi-dimensional EO data through OGC-compliant APIs.",
+  "title": "EOEPCA End-to-End Datacube Access",
+  "description": "Prepare IAM, Workspace, Data Access and Python for the Datacube Access notebook.",
   "details": {
     "intro": {
       "text": "00-introduction.md",
@@ -10,24 +10,12 @@
     },
     "steps": [
       {
-        "title": "Check Prerequisites",
-        "text": "01-prerequisites.md"
+        "title": "Deploy the Building Blocks",
+        "text": "01-setup.md"
       },
       {
-        "title": "Deploy Resource Discovery",
-        "text": "02-deploy-resource-discovery.md"
-      },
-      {
-        "title": "Ingest Datacube Collection",
-        "text": "03-ingest-datacube.md"
-      },
-      {
-        "title": "Deploy Datacube Access",
-        "text": "04-deploy-datacube-access.md"
-      },
-      {
-        "title": "Explore the Datacube API",
-        "text": "05-explore-api.md"
+        "title": "Explore the Environment",
+        "text": "02-explore.md"
       }
     ],
     "finish": {

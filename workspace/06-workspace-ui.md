@@ -15,6 +15,8 @@ Open the [Workspace UI]({{TRAFFIC_HOST1_81}}/workspaces/ws-eoepcauser) for `eoep
 * Username: `eoepcauser`
 * Password: `eoepcapassword`
 
+> NOTE that due to the proxying approach that is used by this tutorial environment, you will find that the navigation links within the Workspace UI will not work. This includes the link to open the Datalab session, as well as the `Editor` and `Data` links within the Datalab session. As an alternative, you should use the direct links provided in this tutorial to access the Datalab and its components.
+
 ## Start the Datalab Session
 
 Each workspace is created with a `default` Datalab session, initially stopped. List it through the Workspace API:
@@ -58,11 +60,17 @@ kubectl -n ws-${KEYCLOAK_TEST_USER} rollout status \
 
 Open the [Datalab]({{TRAFFIC_HOST1_91}}/) and sign in with the same credentials.
 
-The gateway starts shortly after the deployment becomes ready. If the first request returns `502`, wait a few seconds and reload.
+The gateway starts shortly after the deployment becomes ready. If the first request returns `502`, wait up to a minute and reload.
 
 If the `Configuring session` cover remains visible, close it with the cross in the top-right corner to access the terminal and editor.
 
 The dashboard provides a terminal, an editor and a file browser for the workspace buckets.
+
+> NOTE that the `Data` file browser is not available in this Tutorial. It mounts the bucket over FUSE, which the Tutorial's container runtime does not support, so its `data-ws-eoepcauser-default` pod stays in `CrashLoopBackOff` with a mount propagation error. The terminal and editor are not affected. Use the `aws` client in the terminal instead.
+
+## Access the VSCode Editor UI
+
+Navigate to {{TRAFFIC_HOST1_92}} to access the editor. It is a VSCode-style interface with a file browser, editor and terminal. This editor is unique to the workspace and session, and is not shared with other users or sessions.
 
 ## Process the Observations
 
@@ -134,9 +142,7 @@ mc cat mystorage/ws-eoepcauser-results/ndvi-summary.csv
 
 The summary is still readable - it lives in the workspace bucket, not in the session.
 
-Stopping deletes the session's namespaces, including the one holding its cluster, and the
-command above waits for them. Educates fails a new session while the previous one is still
-terminating.
+Stopping deletes the session's namespaces, including the one holding its cluster, and the command above waits for them. Educates will fail a new session while the previous one is still terminating.
 
 Start the session again:
 
@@ -152,7 +158,7 @@ kubectl -n ws-${KEYCLOAK_TEST_USER} rollout status \
   deployment/ws-${KEYCLOAK_TEST_USER}-default --timeout=5m
 ```{{exec}}
 
-Reopen the Datalab and check what was kept, in its terminal:
+Reopen the [Datalab]({{TRAFFIC_HOST1_91}}/). As on the first start, it may return `502` for a few seconds until the new session's gateway is running - reload until the dashboard appears. Then check what was kept, in its terminal:
 
 ```bash
 ls ~
@@ -200,8 +206,6 @@ kubectl -n ws-${KEYCLOAK_TEST_USER}-default-vc get pods
 The host node reports a different `VERSION`. The `web` and `check` pods appear with names rewritten by the vCluster, next to its control plane, `my-vcluster-0`.
 
 The `web` deployment stays in the workspace's cluster for further experimentation. Unlike the buckets and the home directory, the vCluster is recreated when the session stops and starts again.
-
-> NOTE that the `Data` file browser is not available in this Tutorial. It mounts the bucket over FUSE, which the Tutorial's container runtime does not support. Use the `aws` client in the terminal, as above.
 
 ## Keep the Session Available
 

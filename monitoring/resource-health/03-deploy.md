@@ -7,17 +7,17 @@ First, create the namespace and apply the Resource Health secrets:
 bash apply-secrets.sh
 ```{{exec}}
 
-The Resource Health BB is deployed from the published EOEPCA Helm charts-dev repository:
+The Resource Health BB is deployed from the published EOEPCA Helm charts repository:
 
 ```
-helm repo add eoepca-dev https://eoepca.github.io/helm-charts-dev/
-helm repo update eoepca-dev
+helm repo add eoepca https://eoepca.github.io/helm-charts/
+helm repo update eoepca
 ```{{exec}}
 
 Now deploy the Resource Health BB using the generated values and the Localcoda-specific compatibility values:
 
 ```
-helm upgrade -i resource-health eoepca-dev/resource-health-reference-deployment \
+helm upgrade -i resource-health eoepca/resource-health-reference-deployment \
   --version 2.1.3 \
   -f generated-values.yaml \
   -f /tmp/assets/localcoda-values.yaml \
@@ -47,7 +47,7 @@ Let's check the status of all resources:
 kubectl get all -n resource-health
 ```{{exec}}
 
-Once deployed, the services are available through the Localcoda proxy:
+Wait a few seconds for the ingress to apply, then the services are available through the Localcoda proxy:
 
 - [Resource Health dashboard]({{TRAFFIC_HOST1_81}})
 - [Health Checks API documentation]({{TRAFFIC_HOST1_81}}/api/healthchecks/docs)
