@@ -2,12 +2,6 @@
 
 The [Data Access Building Block](https://eoepca.readthedocs.io/projects/data-access/en/latest/) exposes a STAC API. We register the collection and its items, then verify they are queryable.
 
-Activate the Python environment:
-
-```
-source ~/datacube-venv/bin/activate
-```
-
 ## Connect to the STAC API
 
 The STAC API is exposed at `http://eoapi.eoepca.local/stac`. We obtain a token with the public `eoapi` client using the OAuth 2.0 device flow (PKCE).
@@ -15,15 +9,13 @@ The STAC API is exposed at `http://eoapi.eoepca.local/stac`. We obtain a token w
 Some definitions for the STAC API
 
 ```python
-import json, time, hashlib, base64, secrets
-import requests, jwt
+#AUTH_ENDPOINT = "http://auth.eoepca.local/realms/eoepca"
+#TOKEN_ENDPOINT = f"{AUTH_ENDPOINT}/protocol/openid-connect/token"
+#DEVICE_AUTH_ENDPOINT = f"{AUTH_ENDPOINT}/protocol/openid-connect/auth/device"
+#SCOPE = "roles offline_access"
 
-AUTH_ENDPOINT = "http://auth.eoepca.local/realms/eoepca"
 STAC_ENDPOINT = "http://eoapi.eoepca.local/stac"
-TOKEN_ENDPOINT = f"{AUTH_ENDPOINT}/protocol/openid-connect/token"
-DEVICE_AUTH_ENDPOINT = f"{AUTH_ENDPOINT}/protocol/openid-connect/auth/device"
 CLIENT_ID = "eoapi"
-SCOPE = "roles offline_access"
 
 ```
 
@@ -65,8 +57,9 @@ while True:
 
 token = resp.json()["access_token"]
 print(jwt.decode(token, options={"verify_signature": False}))
-with open("/tmp/stac-auth.json", "w") as f:
-    json.dump({"access_token": token, "stac_endpoint": STAC_ENDPOINT, "collection_id": "eoepcauser.s5p-cf-bp"}, f)
+
+# with open("/tmp/stac-auth.json", "w") as f:
+#     json.dump({"access_token": token, "stac_endpoint": STAC_ENDPOINT, "collection_id": "eoepcauser.s5p-cf-bp"}, f)
 
 ```
 
@@ -77,9 +70,8 @@ with open("/tmp/stac-auth.json", "w") as f:
 Confirm the STAC API is reachable and that our collection id is not yet registered (a `404` is expected).
 
 ```python
-
-auth = json.load(open("/tmp/stac-auth.json"))
-stac_endpoint, collection_id, token = auth["stac_endpoint"], auth["collection_id"], auth["access_token"]
+#auth = json.load(open("/tmp/stac-auth.json"))
+stac_endpoint = STAC_ENDPOINT
 
 resp = requests.get(f"{stac_endpoint}/collections/{collection_id}",
                     headers={"Authorization": f"Bearer {token}"}, timeout=5, allow_redirects=False)
@@ -88,6 +80,7 @@ print("Existing collections:")
 for c in requests.get(f"{stac_endpoint}/collections").json()["collections"]:
     print(" -", c["id"])
 
+print ("Finish")
 ```
 
 {{exec}}
@@ -98,13 +91,19 @@ for c in requests.get(f"{stac_endpoint}/collections").json()["collections"]:
 
 #auth = json.load(open("/tmp/stac-auth.json"))
 #stac_endpoint, token = auth["stac_endpoint"], auth["access_token"]
+
 headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
 
 resp = requests.post(
     f"{stac_endpoint}/collections",
     headers=headers,
-    json=json.load(open("/tmp/stac-collection-register.json")),
+    json=json.load(open("/tmp/stac-collection.json")),
 )
+# resp = requests.post(
+#     f"{stac_endpoint}/collections",
+#     headers=headers,
+#     json=json.load(open("/tmp/stac-collection-register.json")),
+# )
 print("Collection registration status:", resp.status_code, "->", "PASS" if resp.status_code == 201 else "FAIL")
 
 ```
@@ -118,10 +117,12 @@ Register each item:
 #auth = json.load(open("/tmp/stac-auth.json"))
 #stac_endpoint, token = auth["stac_endpoint"], auth["access_token"]
 #collection_id = auth["collection_id"]
-headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+#headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+
 items_endpoint = f"{stac_endpoint}/collections/{collection_id}/items"
 
-items = json.load(open("/tmp/stac-items-register.json"))
+#items = json.load(open("/tmp/stac-items-register.json"))
+items = json.load(open("/tmp/stac-items.json"))
 created = 0
 for item in items:
     r = requests.post(items_endpoint, headers=headers, json=item)
@@ -139,19 +140,22 @@ Count the items exposed by the STAC API.
 
 ```python
 
-#auth = json.load(open("/tmp/stac-auth.json"))
-#stac_endpoint, token, collection_id = auth["stac_endpoint"], auth["access_token"], auth["collection_id"]
-params, total, link = {"limit": 250}, 0, f"{stac_endpoint}/collections/{collection_id}/items"
+params = {"limit": 250}
+total = 0
 headers = {"Authorization": f"Bearer {token}"}
 
-while link:
-    r = requests.get(link, headers=headers, params=params)
-    r.raise_for_status()
-    body = r.json()
-    total += len(body.get("features", []))
-    link = next((ln["href"] for ln in body.get("links", []) if ln["rel"] == "next"), None)
-    params = {}
-print(f"Total items exposed by STAC API: {total}")
+try:
+    while items_endpoint:
+        r = requests.get(items_endpoint, headers=headers, params=params)
+        r.raise_for_status()
+        body = r.json()
+        total += len(body.get("features", []))
+        items_endpoint = next((ln["href"] for ln in body.get("links", []) if ln["rel"] == "next"), None)
+        params = {}
+    print(f"Total items exposed by STAC API: {total}")
+except requests.exceptions.HTTPError as err:
+    print(f"HTTP Error: {err}")
+    print(f"Server response (check if expired): {r.text}")
 
 ```
 

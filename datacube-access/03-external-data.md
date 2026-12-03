@@ -90,7 +90,8 @@ python3
 ### Import libraries
 
 ```python
-from pystac import Item, Collection, Catalog, Extent, SpatialExtent, TemporalExtent, Asset, CatalogType
+import pystac
+from pystac import Item, Collection, Catalog, Extent, SpatialExtent, TemporalExtent, Asset, CatalogType, Summaries
 from pystac_client import Client
 from odc.stac import stac_load
 from datetime import datetime, timezone
@@ -122,7 +123,6 @@ print("All libraries imported.")
 Ensure the DLR GeoService certificate is trusted by setting the cert bundles.
 
 ```python
-#import os, certifi
 os.environ["REQUESTS_CA_BUNDLE"] = certifi.where()
 os.environ["CURL_CA_BUNDLE"] = certifi.where()
 print("Certificate bundles configured.")

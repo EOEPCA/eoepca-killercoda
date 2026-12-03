@@ -9,8 +9,7 @@ The workspace API is exposed at `http://workspace-api.eoepca.local/workspaces`. 
 Definitions for the workspace webservice
 
 ```python
-import json, time, hashlib, base64, secrets
-import requests, jwt
+import hashlib, base64, secrets
 
 AUTH_ENDPOINT = "http://auth.eoepca.local/realms/eoepca"
 WORKSPACE_API_ENDPOINT = "http://workspace-api.eoepca.local/workspaces"
@@ -18,6 +17,11 @@ TOKEN_ENDPOINT = f"{AUTH_ENDPOINT}/protocol/openid-connect/token"
 DEVICE_AUTH_ENDPOINT = f"{AUTH_ENDPOINT}/protocol/openid-connect/auth/device"
 CLIENT_ID = "workspace-api"
 SCOPE = "roles offline_access"
+
+#auth_endpoint = os.getenv("AUTH_ENDPOINT", "http://auth.eoepca.local/realms/eoepca")
+#ws_endpoint = os.getenv("WORKSPACE_API_ENDPOINT", "http://workspace-api.eoepca.local/workspaces")
+#client_id = os.getenv("WORKSPACE_AUTH_PUBLIC_CLIENT_ID", "workspace-api")
+#scope = os.getenv("WORKSPACE_AUTH_PUBLIC_SCOPE", "roles offline_access")
 
 ```
 
@@ -58,9 +62,11 @@ while True:
     raise RuntimeError(f"Device flow failed: {err}")
 
 token = resp.json()["access_token"]
+print(jwt.decode(token, options={"verify_signature": False}), indent=2)
+
 # print(json.dumps(jwt.decode(token, options={"verify_signature": False}), indent=2))
 # with open("/tmp/workspace-auth.json", "w") as f:
-#     json.dump({"access_token": token, "workspace_api_endpoint": WORKSPACE_API_ENDPOINT}, f)
+#      json.dump({"access_token": token, "workspace_api_endpoint": WORKSPACE_API_ENDPOINT}, f)
 
 ```
 
@@ -72,9 +78,8 @@ Create a workspace, then poll until the status is `ready`.
 
 ```python
 
-# auth = json.load(open("/tmp/workspace-auth.json"))
-# token, ws_endpoint = auth["access_token"], auth["workspace_api_endpoint"]
 ws_endpoint = WORKSPACE_API_ENDPOINT
+
 headers = {"Authorization": f"Bearer {token}"}
 
 resp = requests.post(ws_endpoint, headers=headers,
@@ -110,9 +115,6 @@ print("Workspace ready. S3 bucket:", s["storage"]["credentials"]["bucketname"])
 Upload every file under the `eoepcauser.s5p-cf-bp-stac-catalog` directory to the workspace using the S3 credentials, mirroring the `end2end/{catalog_id}/` prefix.
 
 ```python
-
-#import json, os
-#import boto3
 
 creds = json.load(open("/tmp/workspace-s3.json"))
 s3 = boto3.session.Session().resource(

@@ -5,8 +5,6 @@ The data is pulled from the external catalogue (Step 1). Now it must be reshaped
 ## Prepare STAC metadata
 
 ```python
-import pystac
-from pystac import Item, Asset, Collection, Catalog, Extent, SpatialExtent, TemporalExtent, Summaries
 from pystac.extensions.eo import EOExtension, Band
 from pystac.extensions.projection import ProjectionExtension
 from pystac.extensions.datacube import SpatialDimension, TemporalDimension, Dimension, DatacubeExtension
@@ -211,20 +209,27 @@ print(f"Created {len(new_items)} items. First item updated.")
 
 ```python
 
-# Set Self-Href to destination directory
-catalog.set_self_href(f"{os.path.abspath(catalog_id)}/catalog.json")
+catalog_dir = os.path.abspath("./" + catalog_id)
+os.makedirs(catalog_dir, exist_ok=True)
+
+# Set Self-href to destination directory
+catalog.set_self_href(os.path.join(catalog_dir, "catalog.json"))
 
 # add the collection (which contains the item) to the catalog
 catalog.add_child(collection)
 
-# IMPORTANT: make asset hrefs relative to their STAC item files
-catalog.make_all_asset_hrefs_relative()
+# 
+for child in catalog.get_children():
+    child.set_self_href(os.path.join(catalog_dir, child.id, "catalog.json"))
+    for item in child.get_items():
+        item.set_self_href(os.path.join(catalog_dir, child.id, f"{item.id}.json"))
 
-# run validate_all to check that the STAC metadata is valid
-catalog.validate_all()
+#
+for item in catalog.get_items():
+    item.set_self_href(os.path.join(catalog_dir, f"{item.id}.json"))
 
-# write catalog.json, collection.json, and all items to the output directory
-catalog.save(catalog_type=pystac.CatalogType.SELF_CONTAINED)
+# write catalog.json to the output directory
+catalog.save(catalog_type=pystac.CatalogType.ABSOLUTE_PUBLISHED)
 
 # Check
 print(f"catalog.json exists: {os.path.exists(os.path.join(catalog_id, 'catalog.json'))}")
@@ -232,8 +237,6 @@ print(f"List content: {os.listdir(catalog_id)}")
 
 print(f"Catalog saved to: {catalog_id}")
 print(f"Number of items: {len(list(collection.get_all_items()))}")
-
-catalog.to_dict()
 
 ```
 
@@ -244,6 +247,7 @@ catalog.to_dict()
 Validate the collection and each item before uploading.
 
 ```python
+#catalog = Catalog.from_file(f"{catalog_id}/catalog.json")
 catalog = pystac.read_file(f"{catalog_id}/catalog.json")
 print(f"Validating catalog: {catalog.validate()}")
 
