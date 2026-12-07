@@ -11,35 +11,21 @@ Query the EOEPCA STAC API with the same bounding box and date range as the exter
 os.environ["REQUESTS_CA_BUNDLE"] = certifi.where()
 os.environ["CURL_CA_BUNDLE"] = certifi.where()
 
-# auth = json.load(open("/tmp/stac-auth.json")) # IS THIS THE CORRECT WAY TO DO IT???
-# stac_endpoint, collection_id, token = auth["stac_endpoint"], auth["collection_id"], auth["access_token"]
+headers = {"Authorization": f"Bearer {token}"}
+catalog = Client.open(stac_endpoint, headers=headers)
 
-items = list(requests.get(
-    f"{stac_endpoint}/collections/{collection_id}/items",
-    headers={"Authorization": f"Bearer {token}"}, params={"limit": 400},
-).json()["features"])
+bbox = [-10.0, 35.0, 30.0, 70.0]  # Europe
+date_time = "2023-08-01T00:00:00Z/2023-12-31T23:59:59Z"
+
+search = catalog.search(
+    collections=[collection_id],
+    bbox=bbox,
+    datetime=date_time,
+    limit=400  
+)
+
+items = list(search.items())
 print(f"Query returned {len(items)} items from the EOEPCA STAC API")
-#json.dump(items, open("/tmp/registered-items.json", "w"), indent=2)
-
-###
-# url = STAC_ENDPOINT
-# catalog = Client.open(url)
-
-# headers = {"Authorization": f"Bearer {token}"}
-# catalog = Client.open(url, headers=headers)
-
-# bbox = [-10.0, 35.0, 30.0, 70.0]  # Europe
-# date_time = "2023-08-01T00:00:00Z/2023-12-31T23:59:59Z"
-
-# search = catalog.search(
-#     collections=[collection_id],
-#     bbox=bbox,
-#     datetime=date_time,
-#     limit=400  
-# )
-
-# items = list(search.items())
-# print(f"Number of items: {len(items)}")
 
 ```
 
@@ -52,7 +38,6 @@ Load the registered items with odc-stac and compute a monthly median of the clou
 ```python
 
 bbox = [-10.0, 35.0, 30.0, 70.0]
-#items = json.load(open("/tmp/registered-items.json"))
 
 ds = stac_load(
     items,

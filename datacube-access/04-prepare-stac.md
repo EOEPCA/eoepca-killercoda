@@ -190,15 +190,6 @@ for old_item in items:
     collection.add_item(new_item)
     new_items.append(new_item)
 
-new_items[0]
-
-```
-
-{{exec}}
-
-```python
-
-json.dump(new_items[0].to_dict(), open("/tmp/stac-items.json", "w"))
 print(f"Created {len(new_items)} items. First item updated.")
 
 ```
@@ -247,8 +238,7 @@ print(f"Number of items: {len(list(collection.get_all_items()))}")
 Validate the collection and each item before uploading.
 
 ```python
-#catalog = Catalog.from_file(f"{catalog_id}/catalog.json")
-catalog = pystac.read_file(f"{catalog_id}/catalog.json")
+catalog = Catalog.from_file(f"{catalog_id}/catalog.json")
 print(f"Validating catalog: {catalog.validate()}")
 
 collection = catalog.get_child(collection_id)

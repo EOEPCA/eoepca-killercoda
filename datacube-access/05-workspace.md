@@ -18,11 +18,6 @@ DEVICE_AUTH_ENDPOINT = f"{AUTH_ENDPOINT}/protocol/openid-connect/auth/device"
 CLIENT_ID = "workspace-api"
 SCOPE = "roles offline_access"
 
-#auth_endpoint = os.getenv("AUTH_ENDPOINT", "http://auth.eoepca.local/realms/eoepca")
-#ws_endpoint = os.getenv("WORKSPACE_API_ENDPOINT", "http://workspace-api.eoepca.local/workspaces")
-#client_id = os.getenv("WORKSPACE_AUTH_PUBLIC_CLIENT_ID", "workspace-api")
-#scope = os.getenv("WORKSPACE_AUTH_PUBLIC_SCOPE", "roles offline_access")
-
 ```
 
 {{exec}}
@@ -62,11 +57,8 @@ while True:
     raise RuntimeError(f"Device flow failed: {err}")
 
 token = resp.json()["access_token"]
-print(jwt.decode(token, options={"verify_signature": False}), indent=2)
 
-# print(json.dumps(jwt.decode(token, options={"verify_signature": False}), indent=2))
-# with open("/tmp/workspace-auth.json", "w") as f:
-#      json.dump({"access_token": token, "workspace_api_endpoint": WORKSPACE_API_ENDPOINT}, f)
+print(json.dumps(jwt.decode(token, options={"verify_signature": False}), indent=2))
 
 ```
 
@@ -85,6 +77,9 @@ headers = {"Authorization": f"Bearer {token}"}
 resp = requests.post(ws_endpoint, headers=headers,
                      json={"preferred_name": "eoepcauser-workspace", "default_owner": "eoepcauser"})
 resp.raise_for_status()
+
+print(resp.json())
+
 ws_name = resp.json()["name"]
 print(f"Created workspace '{ws_name}'")
 
@@ -103,7 +98,11 @@ while True:
         break
     time.sleep(20)
 
-json.dump(s["storage"]["credentials"], open("/tmp/workspace-s3.json", "w"))
+bucket = s["storage"]["credentials"]["bucketname"]
+s3_access = s["storage"]["credentials"]["access"]
+s3_secret = s["storage"]["credentials"]["secret"]
+s3_endpoint = s["storage"]["credentials"]["endpoint"]
+
 print("Workspace ready. S3 bucket:", s["storage"]["credentials"]["bucketname"])
 
 ```
@@ -116,13 +115,11 @@ Upload every file under the `eoepcauser.s5p-cf-bp-stac-catalog` directory to the
 
 ```python
 
-creds = json.load(open("/tmp/workspace-s3.json"))
 s3 = boto3.session.Session().resource(
-    "s3", aws_access_key_id=creds["access"], aws_secret_access_key=creds["secret"],
-    endpoint_url=creds["endpoint"])
+    "s3", aws_access_key_id=s3_access, aws_secret_access_key=s3_secret,
+    endpoint_url=s3_endpoint)
 
-catalog_id = "eoepcauser.s5p-cf-bp-stac-catalog"
-bucket, prefix = creds["bucketname"], f"end2end/{catalog_id}/"
+prefix = f"end2end/{catalog_id}/"
 
 uploaded = 0
 for root, dirs, files in os.walk(catalog_id):
