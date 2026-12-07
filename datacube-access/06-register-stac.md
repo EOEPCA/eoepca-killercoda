@@ -92,14 +92,15 @@ Load the collection from WS.
 
 from botocore.exceptions import NoCredentialsError, ClientError
 
-# Initialisiere S3-Client
 s3 = boto3.client(
     "s3",
-    endpoint_url=creds["endpoint"],
-    aws_access_key_id=creds["access"],
-    aws_secret_access_key=creds["secret"],
+    endpoint_url=s3_endpoint,
+    aws_access_key_id=s3_access,
+    aws_secret_access_key=s3_secret,
     region_name="us-east-1"
 )
+
+local_directory = "/root/s3test"  # base directory
 
 downloaded = 0
 
@@ -118,7 +119,7 @@ try:
         #
         for obj in page["Contents"]:
             s3_key = obj["Key"]
-            # Crreate relative and local path
+            # Create relative and local path
             rel_path = os.path.relpath(s3_key, prefix) if prefix else s3_key
             local_path = os.path.join(local_directory, rel_path)
             #
@@ -144,11 +145,11 @@ collection = catalog.get_child(collection_id)
 items = list(collection.get_all_items()) 
 
 print(collection.id)
-print(items[0].collection_id)
+#print(items[0].collection_id)
 
 #Convert to dict for upload
 collection_dict = collection.to_dict()
-print(collection_dict)
+#print(collection_dict)
 items_dict = [item.to_dict() for item in items]
 
 ```

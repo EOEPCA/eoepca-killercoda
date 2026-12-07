@@ -91,12 +91,28 @@ Check if the workspace is ready.
 
 ```python
 
+headers = {"Authorization": f"Bearer {token}"}
+
 while True:
-    s = requests.get(f"{ws_endpoint}/{ws_name}", headers=headers).json()
-    print("status:", s.get("status"))
-    if s.get("status") == "ready":
-        break
-    time.sleep(20)
+    response = requests.get(f"{ws_endpoint}/{ws_name}", headers=headers)
+    s = response.json()
+    if response.status_code == 200:
+        try:
+            print("status:", s.get("status"))
+            if s.get("status") == "ready":
+                break
+        except ValueError:
+            print("not ready yet")
+    print("...")
+    time.sleep(20)  
+
+```
+
+{{exec}}
+
+Extract the s3 access information
+
+```python
 
 bucket = s["storage"]["credentials"]["bucketname"]
 s3_access = s["storage"]["credentials"]["access"]

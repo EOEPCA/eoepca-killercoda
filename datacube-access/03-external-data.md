@@ -18,18 +18,6 @@ The EOEPCA platform lets employees access and process earth observation data. In
 4. Register metadata to the EOEPCA STAC API
 5. Access and process the data
 
-### End-to-end workflow
-
-The pipeline runs across the Data Cube Access, Data Access, Workspace and Processing Building Blocks:
-
-```mermaid
-flowchart LR
-    A[DLR GeoService STAC API] -->|1. Get external data| B[Apply STAC Best Practices]
-    B -->|2. Save metadata| C[Workspace BB]
-    C -->|3. Register metadata| D[Data Access BB STAC API]
-    D -->|4. Access & process| E[Processing BB]
-```
-
 ## Setup your environment
 
 ### Configure connection parameters
@@ -70,7 +58,7 @@ source .env
 
 ---
 
-## Step 1: Get external data: Cloud Fraction
+## Get external data: Cloud Fraction
 
 Get the Sentinel-5P Cloud Fraction data from the DLR GeoService STAC API.
 
