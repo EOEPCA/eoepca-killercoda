@@ -18,18 +18,6 @@ The EOEPCA platform lets employees access and process earth observation data. In
 4. Register metadata to the EOEPCA STAC API
 5. Access and process the data
 
-### End-to-end workflow
-
-The pipeline runs across the Data Cube Access, Data Access, Workspace and Processing Building Blocks:
-
-```mermaid
-flowchart LR
-    A[DLR GeoService STAC API] -->|1. Get external data| B[Apply STAC Best Practices]
-    B -->|2. Save metadata| C[Workspace BB]
-    C -->|3. Register metadata| D[Data Access BB STAC API]
-    D -->|4. Access & process| E[Processing BB]
-```
-
 ## Setup your environment
 
 ### Configure connection parameters
@@ -70,7 +58,7 @@ source .env
 
 ---
 
-## Step 1: Get external data: Cloud Fraction
+## Get external data: Cloud Fraction
 
 Get the Sentinel-5P Cloud Fraction data from the DLR GeoService STAC API.
 
@@ -90,7 +78,8 @@ python3
 ### Import libraries
 
 ```python
-from pystac import Item, Collection, Catalog, Extent, SpatialExtent, TemporalExtent, Asset, CatalogType
+import pystac
+from pystac import Item, Collection, Catalog, Extent, SpatialExtent, TemporalExtent, Asset, CatalogType, Summaries
 from pystac_client import Client
 from odc.stac import stac_load
 from datetime import datetime, timezone
@@ -122,7 +111,6 @@ print("All libraries imported.")
 Ensure the DLR GeoService certificate is trusted by setting the cert bundles.
 
 ```python
-#import os, certifi
 os.environ["REQUESTS_CA_BUNDLE"] = certifi.where()
 os.environ["CURL_CA_BUNDLE"] = certifi.where()
 print("Certificate bundles configured.")
@@ -230,8 +218,6 @@ monthly_mean_cf.plot(col="month", col_wrap=3, cmap="viridis",
 ... here on the console we can at least assume a cloud fraction map.
 
 ```python
-import numpy as np
-
 # Characters represent increasing cloud fraction
 levels = " O0@"
 
@@ -240,7 +226,7 @@ def print_heatmap(data, width=60, height=20):
     rows = np.linspace(0, data.shape[0] - 1, height).astype(int)
     cols = np.linspace(0, data.shape[1] - 1, width).astype(int)
     small = data[np.ix_(rows, cols)]
-
+    #
     for row in small:
         line = ""
         for value in row:
