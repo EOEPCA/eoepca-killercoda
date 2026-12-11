@@ -36,7 +36,8 @@ To test, we need first to create a sample web service which we wan to expose out
 kubectl create -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/docs/examples/http-svc.yaml
 ```{{exec}}
 
-To test, we can create a test ingress for a non-existent service:
+To test, we can create a test ingress for our sample web service service:
+
 ```
 cat <<EOF | kubectl apply -f - 
 apiVersion: networking.k8s.io/v1
@@ -61,7 +62,8 @@ spec:
 EOF
 ```{{exec}}
 
-Now we can check if our ingress works. We need first to wait some time for the ingress to be configured properly, then we can attempt to connect one of the services we have configured in DNS:
+Now we can check if our ingress works. We need first to wait some time for the ingress to be configured properly, then we can attempt to connect via the ingress that uses a hostname that we have configured in 'DNS' (`/etc/hosts`):
+
 ```
 kubectl rollout status deployment/http-svc --timeout=120s
 curl -s -S http://test.eoepca.local
@@ -140,7 +142,7 @@ If we retry, our APISIX ingress should work now
 curl -s -S http://test.eoepca.local
 ```{{exec}}
 
-Finally, let's delete our sample ingress:
+Finally, let's delete our sample web service and associated ingress:
 ```
 kubectl delete ingress/test deployment/http-svc service/http-svc
 ```{{exec}}

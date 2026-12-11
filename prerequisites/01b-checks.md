@@ -11,7 +11,7 @@ git clone --branch release-2.1 --depth 1 https://github.com/EOEPCA/deployment-gu
 
 In the Deployment Guide scripts there is a special script for checking if the Kubernetes and infrastructure prerequisites are met. Let's run it now:
 ```
-cd /deployment-guide/scripts/infra-prereq
+cd ~/deployment-guide/scripts/infra-prereq
 bash check-prerequisites.sh
 ```{{exec}}
 

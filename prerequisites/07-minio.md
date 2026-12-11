@@ -6,7 +6,7 @@ Note that in this step we will be deploying MinIO into our Kubernetes cluster fo
 
 As usual, we will use scripts provided with the EOEPCA Deployment Guide:
 ```
-cd /deployment-guide/scripts/minio
+cd ~/deployment-guide/scripts/minio
 ```{{exec}}
 
 First, we check the prerequisites. At this point all of them should be met:
@@ -62,7 +62,7 @@ eoepcatest
 Now we create our access key in MinIO. To do so we need first to install the MinIO client:
 
 ```
-wget https://dl.min.io/client/mc/release/linux-amd64/mc -O  /usr/local/bin/mc && chmod +x /usr/local/bin/mc
+wget https://dl.min.io/products/mc/release/linux-amd64/mc -O  /usr/local/bin/mc && chmod +x /usr/local/bin/mc
 ```{{exec}}
 
 The variables `MINIO_USER`{{}} and `MINIO_PASSWORD`{{}} have been set by the script `configure-minio.sh`{{}} and the variables `S3_ACCESS_KEY`{{}}, `S3_SECRET_KEY`{{}} have been set by the script `apply-secrets.sh`{{}} in the file `~/.eoepca/state`{{}}.
