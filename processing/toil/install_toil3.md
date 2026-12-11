@@ -1,11 +1,18 @@
-The Toil WES service first requires a [RabbitMQ](https://www.rabbitmq.com/) server for queuing jobs, which we can run in a Docker container for simplicity:
+The Toil WES service first requires a [RabbitMQ](https://www.rabbitmq.com/) server for queuing jobs, which we can run in a Docker container for simplicity.
 
 ```
 docker run -d \
   --restart=always \
   --name toil-wes-rabbitmq \
+  --hostname localhost \
   -p 127.0.0.1:5672:5672 \
   rabbitmq:4.1-alpine
+```{{exec}}
+
+Wait for RabbitMQ to be ready:
+
+```
+until docker exec toil-wes-rabbitmq rabbitmq-diagnostics -q check_port_connectivity >/dev/null 2>&1; do sleep 3; done
 ```{{exec}}
 
 Then we need a Celery worker to manage the queue, which we can start with:
