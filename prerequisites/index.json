@@ -36,7 +36,7 @@
         "title": "Prerequisites (repeated)"
       },
       {
-        "text": "07-minio.md",
+        "text": "07-seaweedfs.md",
         "title": "S3 Object Storage"
       }
     ],

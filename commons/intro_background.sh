@@ -318,6 +318,108 @@ if [[ -e /tmp/assets/miniobuckets ]]; then
     mc mb minio-local/$bkt
   done
 fi
+if [[ -e /tmp/assets/seaweedfs ]]; then
+  echo installing seaweedfs object storage... >> /tmp/killercoda_setup.log
+  helm repo add seaweedfs-operator https://seaweedfs.github.io/seaweedfs-operator/
+  helm repo update seaweedfs-operator
+  helm upgrade -i seaweedfs-operator seaweedfs-operator/seaweedfs-operator \
+    --version 0.2.2 \
+    --namespace seaweedfs \
+    --create-namespace
+  
+  source ~/.eoepca/state
+
+  kubectl apply -f - <<EOF
+apiVersion: seaweed.seaweedfs.com/v1
+kind: Seaweed
+metadata:
+  name: seaweed
+  namespace: seaweedfs
+spec:
+  image: chrislusf/seaweedfs:4.57
+  volumeServerDiskCount: 1
+
+  master:
+    replicas: 1
+    volumeSizeLimitMB: 1024
+
+  volume:
+    replicas: 1
+    requests:
+      storage: 1Gi
+
+  filer:
+    replicas: 1
+
+  s3:
+    replicas: 1
+    iam: true
+    extraArgs:
+      - "-iam"
+      - "-iam.readOnly=false"
+    ingress:
+      enabled: true
+      className: ${INGRESS_CLASS}
+      host: s3.eoepca.local
+      annotations:
+        nginx.ingress.kubernetes.io/proxy-body-size: "0"
+---
+apiVersion: seaweed.seaweedfs.com/v1
+kind: S3Identity
+metadata:
+  name: s3-admin
+  namespace: seaweedfs
+spec:
+  seaweedRef:
+    name: seaweed
+---
+apiVersion: seaweed.seaweedfs.com/v1
+kind: S3Policy
+metadata:
+  name: s3-admin
+  namespace: seaweedfs
+spec:
+  seaweedRef:
+    name: seaweed
+
+  statements:
+  - sid: "Admin"
+    effect: "Allow"
+    actions: ["s3:*", "iam:*", "sts:*"]
+    resources: ["arn:aws:s3:::*", "arn:aws:s3:::*/*", "arn:aws:iam:::*", "*"]
+---
+apiVersion: seaweed.seaweedfs.com/v1
+kind: S3PolicyBinding
+metadata:
+  name: s3-admin
+  namespace: seaweedfs
+spec:
+  seaweedRef:
+    name: seaweed
+
+  policyRef:
+    name: s3-admin
+
+  subjects:
+    - kind: S3Identity
+      name: s3-admin
+---
+apiVersion: seaweed.seaweedfs.com/v1
+kind: S3Credentials
+metadata:
+  name: s3-admin
+  namespace: seaweedfs
+spec:
+  seaweedRef:
+    name: seaweed
+
+  identityRef:
+    name: s3-admin
+
+  secretRef:
+    name: s3-admin-key
+EOF
+fi
 if [[ -e /tmp/assets/readwritemany ]]; then
   ### Prerequisites: readwritemany StorageClass
   echo enabling ReadWriteMany StorageClass..  >> /tmp/killercoda_setup.log
