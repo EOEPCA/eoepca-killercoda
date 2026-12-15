@@ -19,7 +19,7 @@ CLIENT_ID = "eoapi"
 
 {{exec}}
 
-Interactive Authorization. Click on the link and enter the code.
+Open the link printed below in a private browser window so Keycloak asks you to sign in again. Enter the code and sign in as `eoepcauser` with password `eoepcapassword`. This account owns the private collection `eoepcauser.s5p-cf-bp`. A search as `eoepcaadmin` returns no items from it.
 
 ```python
 

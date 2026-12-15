@@ -22,7 +22,7 @@ SCOPE = "roles offline_access"
 
 {{exec}}
 
-Interactive authentication. Click on the link and enter the code.
+Open the link printed below and enter the code. Sign in as `eoepcaadmin` with password `eoepcapassword` to create the workspace for `eoepcauser`.
 
 ```python
 verifier = secrets.token_urlsafe(64)

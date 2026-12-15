@@ -64,6 +64,12 @@ if [[ -e /tmp/assets/localdns ]]; then
 export HTTP_SCHEME="http"
 export INGRESS_HOST="eoepca.local"
 EOF
+  if [[ "$WEBSITES" == *auth.eoepca.local* ]]; then
+    cat <<EOF >>~/.eoepca/state
+export KEYCLOAK_SERVICE_URL="http://iam-keycloak-operator-service.iam.svc.cluster.local:8080"
+export KEYCLOAK_CLI_URL="http://auth.eoepca.local"
+EOF
+  fi
 fi
 if [[ -e /tmp/assets/ignoreresrequests ]]; then
   ### Avoid applying strict resource requests - to avoid premature exhaustion of node resources
@@ -484,7 +490,7 @@ EOF
     # Wait for IAM to be ready
     echo "waiting IAM to be ready (this may take a while)..." >> /tmp/killercoda_setup.log
     retry 15 kubectl wait --for=condition=Ready --all=true -n iam pod -l 'app!=keycloak-realm-import' --timeout=1m || exit 1
-    retry 60 curl -sf "${HTTP_SCHEME}://auth.${INGRESS_HOST}/realms/master/.well-known/openid-configuration" || exit 1
+    retry 60 curl -sf "${HTTP_SCHEME}://auth.${INGRESS_HOST}/realms/${REALM}/.well-known/openid-configuration" || exit 1
     # Wait for Crossplane Keycloak CRDs to be available
     echo "waiting for Crossplane Keycloak CRDs (this may also take a while)..." >> /tmp/killercoda_setup.log
     retry 60 kubectl get crd providerconfigs.keycloak.m.crossplane.io || exit 1
