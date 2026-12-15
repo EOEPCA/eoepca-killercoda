@@ -74,11 +74,8 @@ iam: &iam
   keycloak:
     enabled: &keycloakEnabled true
     createRoute: true
-    # "Official" Keycloak URL
-    url: &kcurl ${HTTP_SCHEME}://${KEYCLOAK_HOST}
-    # Deviating "internal" Keycloak URL to use for cluster-internal access
-    # (defaults to official URL). Only used for Crossplane provider so far.
-    internalUrl: "http://iam-keycloak-operator-service.iam.svc.cluster.local:8080"
+    url: &serviceUrl "${KEYCLOAK_SERVICE_URL}"
+    internalUrl: *serviceUrl
     hosts:
       - auth.${INGRESS_HOST}
     paths:
@@ -218,7 +215,7 @@ keycloak-operator:
     http:
       tlsSecret: *tlsSecretRef
     hostname:
-      hostname: *kcurl
+      hostname: "${KEYCLOAK_EXTERNAL_SCHEME}://${KEYCLOAK_HOST}"
       backchannelDynamic: true
     ingress:
       enabled: false

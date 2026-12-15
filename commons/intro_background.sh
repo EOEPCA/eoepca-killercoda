@@ -46,10 +46,31 @@ if [[ -e /tmp/assets/k3s ]]; then
   echo "waiting for kubernetes to start..." >> /tmp/killercoda_setup.log
   while ! kubectl wait --for=condition=Ready --all=true -A pod --timeout=1m &>/dev/null; do sleep 1; done
 fi
+issuer_port=""
+if [[ -e /tmp/assets/iam ]]; then
+  keycloak_port=$(awk '$2 == "auth.eoepca.local" { print $1; exit }' /tmp/assets/killercodaproxy)
+  if [[ -z "$keycloak_port" ]]; then
+    setup_failed "auth.eoepca.local not found in /tmp/assets/killercodaproxy"
+  fi
+  keycloak_url=$(sed "s/PORT/$keycloak_port/; s|/$||" /etc/killercoda/host)
+  keycloak_host="${keycloak_url#*://}"
+fi
+
 if [[ -e /tmp/assets/localdns ]]; then
   #DNS-es for dependencies
   echo "setting local dns..." >> /tmp/killercoda_setup.log
   WEBSITES="`tr -d '\n' < /tmp/assets/localdns`"
+
+  if [[ -e /tmp/assets/keycloak-split-dns && "$keycloak_url" == http://*:* ]]; then
+    issuer_host="${keycloak_host%:*}"
+    issuer_port="${keycloak_host##*:}"
+    WEBSITES+=" $issuer_host"
+    for suffix in $(awk '$1 == "search" || $1 == "domain" { $1=""; print }' /etc/resolv.conf); do
+      if [[ "$suffix" =~ ^[[:alnum:]][[:alnum:].-]*$ ]]; then
+        WEBSITES+=" $issuer_host.${suffix%.}"
+      fi
+    done
+  fi
 
   if ! echo "172.30.1.2 $WEBSITES" >> /etc/hosts 2>/dev/null; then
     cp /etc/hosts /tmp/hosts.tmp
@@ -286,6 +307,9 @@ EOF
     fi
     add_server_block "$port" "$dest" "$types" "" "$extra_nginx_config"
   done < /tmp/assets/killercodaproxy
+  if [[ -n "$issuer_port" ]]; then
+    add_server_block "172.30.1.2:$issuer_port" "auth.eoepca.local" "NONE"
+  fi
   # Add minio servers if enabled
   # These need to set the Host header as the 'external' URL - minio is fussy
   if [[ -e /tmp/assets/minio.7z ]]; then
@@ -427,32 +451,10 @@ EOF
 fi
 if [[ -e /tmp/assets/iam ]]; then
   echo "installing IAM..." >> /tmp/killercoda_setup.log
-  keycloak_host() {
-    port="$(
-      awk '$2 == "auth.eoepca.local" { print $1; exit }' /tmp/assets/killercodaproxy
-    )"
-    if [[ -z "$port" ]]; then
-      echo "ERROR: auth.eoepca.local not found in /tmp/assets/killercodaproxy" >&2
-      return 1
-    fi
-
-    sed "s#PORT#$port#" /etc/killercoda/host \
-      | sed -E 's#^https?://##; s#/$##'
-  }
-  keycloak_external_scheme() {
-    port="$(
-      awk '$2 == "auth.eoepca.local" { print $1; exit }' /tmp/assets/killercodaproxy
-    )"
-    sed "s#PORT#$port#" /etc/killercoda/host | sed -E 's#^(https?)://.*#\1#'
-  }
   source ~/.eoepca/state
   export REALM="eoepca"
-  export KEYCLOAK_HOST="$(keycloak_host)"
-  # Real Killercoda/Instruqt TLS-terminate at their own edge even when the cluster
-  # ingress is http-only, but Localcoda's tutorial host is plain http - so derive
-  # the externally-reachable scheme from /etc/killercoda/host itself rather than
-  # assuming either one.
-  export KEYCLOAK_EXTERNAL_SCHEME="$(keycloak_external_scheme)"
+  export KEYCLOAK_HOST="$keycloak_host"
+  export KEYCLOAK_EXTERNAL_SCHEME="${keycloak_url%%:*}"
   mkdir -p ~/.eoepca && cat <<EOF >>~/.eoepca/state
 export REALM="${REALM}"
 export KEYCLOAK_HOST="${KEYCLOAK_HOST}"

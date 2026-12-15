@@ -1,9 +1,9 @@
 
-With the Application Quality BB deployed, let's look at what it offers through its API. Set the public URL once, so the following commands stay short:
+Use the tutorial's local proxy for API calls from the terminal. The web portal still uses the public link.
 
 ```bash
 source ~/.eoepca/state
-export AQ_URL="${HTTP_SCHEME}://${APP_QUALITY_PUBLIC_HOST}"
+export AQ_URL="${APP_QUALITY_CLI_URL}"
 echo "$AQ_URL"
 ```{{exec}}
 

@@ -77,14 +77,26 @@ If instead of using nginx we want to use APISIX, which is the one required to en
 helm uninstall -n ingress-nginx ingress-nginx
 ```{{exec}}
 
-Then, to install APISIX in our sandbox, the installation can be performed with the following commands in our sandbox environent.
+Keep the cluster's Gateway API definitions if they are already installed. Some clusters reject the older definitions bundled with APISIX. Install the APISIX definitions separately and use `--skip-crds` to prevent Helm from installing the bundled copies.
 
 ```
 helm repo add apisix https://apache.github.io/apisix-helm-chart
 helm repo update apisix
 
+if ! kubectl get crd httproutes.gateway.networking.k8s.io >/dev/null 2>&1; then
+  kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.5.0/standard-install.yaml
+fi
+
+kubectl apply --server-side -f https://raw.githubusercontent.com/apache/apisix-helm-chart/apisix-2.16.0/charts/apisix-ingress-controller/crds/apisixic-crds.yaml
+kubectl wait --for=condition=Established --timeout=60s crd/gatewayproxies.apisix.apache.org
+```{{exec}}
+
+Once the GatewayProxy definition is ready, install APISIX.
+
+```
 helm upgrade -i apisix apisix/apisix \
   --version 2.16.0 \
+  --skip-crds \
   --namespace ingress-apisix --create-namespace \
   --set hostNetwork=true \
   --set service.http.containerPort=80 \

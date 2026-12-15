@@ -42,11 +42,11 @@ The API creates its local admin account before it applies the database migration
 ```
 source ~/.eoepca/state
 curl --fail --show-error --silent --retry 30 --retry-all-errors --retry-delay 2 \
-  "${HTTP_SCHEME}://${APP_QUALITY_PUBLIC_HOST}/api/tools/" > /dev/null
+  "${APP_QUALITY_CLI_URL}/api/tools/" > /dev/null
 kubectl rollout restart deployment/application-quality-api -n application-quality
 kubectl rollout status deployment/application-quality-api -n application-quality --timeout=5m
 curl --fail --show-error --silent --retry 30 --retry-all-errors --retry-delay 2 \
-  "${HTTP_SCHEME}://${APP_QUALITY_PUBLIC_HOST}/api/tools/" | jq
+  "${APP_QUALITY_CLI_URL}/api/tools/" | jq
 ```{{exec}}
 
 Now create the Keycloak client for Application Quality. The configuration script rendered it as a Crossplane `Client`{{}} resource:
