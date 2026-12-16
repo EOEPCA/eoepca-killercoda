@@ -1,5 +1,5 @@
-82 registration-api.eoepca.local 'NONE'
+82 registration-api.eoepca.local 'text/html application/json'
 84 eodata.eoepca.local 'NONE'
 87 auth.eoepca.local 'NONE'
 88 registration-harvester-bpm-engine.eoepca.local 'NONE'
-89 eoapi.eoepca.local 'application/javascript application/json text/html "application/vnd.oai.openapi+json;version=3.0"'
+89 eoapi.eoepca.local 'application/javascript application/json application/geo+json text/html "application/vnd.oai.openapi+json;version=3.0"'

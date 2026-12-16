@@ -77,12 +77,12 @@ kubectl apply -f eoapi/generated-nginx-ingress.yaml
 
 ### Wait for Services
 
-Now we wait for the deployments and PostgreSQL stateful workloads to become ready. The first image pulls and database initialisation can take several minutes:
+Wait for the deployments and PostgreSQL workloads to become ready. On a fresh cluster, downloading the images can take more than ten minutes.
 
 ```
 kubectl wait --for=condition=Available deployment --all \
   --namespace data-access \
-  --timeout=600s
+  --timeout=900s
 
 kubectl wait --for=jsonpath='{.status.readyReplicas}'=1 statefulset \
   --selector postgres-operator.crunchydata.com/cluster=eoapi \

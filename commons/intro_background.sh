@@ -367,6 +367,11 @@ if [[ -e /tmp/assets/htcondor ]]; then
   echo installing HPC batch system for ubuntu user... >> /tmp/killercoda_setup.log
   [[ -e /tmp/apt-is-updated ]] || { apt-get update -y; touch /tmp/apt-is-updated; }
   apt-get install -y minicondor </dev/null
+  if [[ ! -d /run/systemd/system ]]; then
+    apt-get install -y docker.io </dev/null
+    nohup dockerd </dev/null >/var/log/dockerd.log 2>&1 &
+    condor_master
+  fi
   #Allow ubuntu user to submit jobs
   usermod -a -G docker ubuntu
   #Mount the local /etc/hosts in docker for the DNS resolution

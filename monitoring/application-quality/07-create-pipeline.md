@@ -25,7 +25,9 @@ RUN=$(
   curl -sS -X POST "$AQ_URL/api/pipelines/$PIPELINE_ID/runs/" \
     -H "Authorization: Bearer $AQ_TOKEN" \
     -H "Content-Type: application/json" \
-    -d '{"parameters": {"clone_subworkflow": {"clone": {"repo_url": "https://github.com/EOEPCA/app-package-validation", "repo_branch": "main"}}}}'
+    -d '{"parameters": {
+          "clone_subworkflow": {"clone": {"repo_url": "https://github.com/EOEPCA/app-package-validation", "repo_branch": "main"}},
+          "bandit_subworkflow": {"bandit": {"verbose": false}}}}'
 )
 export RUN_ID=$(echo "$RUN" | jq -r '.id')
 echo "$RUN" | jq 'del(.executed_cwl)'

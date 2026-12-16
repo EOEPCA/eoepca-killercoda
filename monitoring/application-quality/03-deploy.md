@@ -37,7 +37,7 @@ You should see three components running:
 - **application-quality-db** — PostgreSQL database
 - **application-quality-web** — the web portal
 
-The API creates its local admin account before it applies the database migrations, so a first install cannot create that account, nor load the catalogue of analysis tools and pipelines that belongs to it. Wait for the API to finish its migrations and respond, then restart it once to complete the initialisation:
+On a fresh install, Application Quality 2.1.0 tries to create the admin account before the database migrations finish. Wait for the API to respond, then restart it once to create the account and check the tool catalogue.
 
 ```
 source ~/.eoepca/state
@@ -48,6 +48,8 @@ kubectl rollout status deployment/application-quality-api -n application-quality
 curl --fail --show-error --silent --retry 30 --retry-all-errors --retry-delay 2 \
   "${APP_QUALITY_CLI_URL}/api/tools/" | jq
 ```{{exec}}
+
+If the API returns an empty list, the bundled pipelines may reference a missing user. This is a known issue in 2.1.0 and blocks the pipeline exercises.
 
 Now create the Keycloak client for Application Quality. The configuration script rendered it as a Crossplane `Client`{{}} resource:
 

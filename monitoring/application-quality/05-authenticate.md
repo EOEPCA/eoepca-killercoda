@@ -35,7 +35,7 @@ The response lists the pipelines that ship with the building block. Each one is 
 
 The terminal uses the local admin account. The Keycloak test user has a separate account and cannot see runs or private pipelines created by that admin.
 
-Before following the next steps in the portal, log out and open [the admin login]({{TRAFFIC_HOST1_81}}/admin/login/). Use the local credentials:
+To view the terminal's runs, sign in at [the admin login]({{TRAFFIC_HOST1_81}}/admin/login/) with the local credentials below.
 
 ```bash
 echo "$APP_QUALITY_ADMIN_USER"

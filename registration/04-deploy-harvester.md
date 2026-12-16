@@ -23,7 +23,7 @@ kubectl apply -f registration-harvester/generated-ingress.yaml
 
 ## eodata Volume
 
-Each harvester worker stores their harvested data into a kubernetes persistent volume. We establish a single shared `eodata` volume to collate the outputs of all workers - and also to provide a single asset location to facilitate delivery of data through external services.
+The optional Landsat and Sentinel workers store downloaded files on a shared `eodata` volume. The STAC worker copies only metadata and keeps the original asset links.
 
 The volume must be created as `ReadWriteMany` - and thus should use the `SHARED_STORAGECLASS` specified at the earlier configuration step.
 
@@ -56,7 +56,7 @@ To serve this over HTTP this tutorial uses nginx:
 kubectl apply -f registration-harvester/generated-eodata-server.yaml
 ```{{exec}}
 
-The data will become visible from outside the tutorial environment under [this URL]({{TRAFFIC_HOST1_84}}) and within it from `http://eodata.eoepca.local/`.
+NGINX serves downloaded files under `{{TRAFFIC_HOST1_84}}/` externally and `http://eodata.eoepca.local/` internally. Use the full path to a file. The server returns HTTP 403 for the directory itself.
 
 ## STAC Harvester
 
@@ -78,13 +78,11 @@ Operaton and the harvester worker may take several minutes to start. Wait for th
 kubectl wait --for=condition=Available deployment --all -n resource-registration --timeout=10m
 ```{{exec}}
 
-We can validate the deployment and check that startup has completed with the provided script `validation.sh`{{}}
+Validate the deployment with just the STAC worker. The Landsat and Sentinel workers are optional and have not been installed yet.
 
 ```
-bash validation.sh
+bash validation.sh stac-only
 ```{{exec}}
-
-> `validation.sh` always checks for the Landsat and Sentinel workers and a total of 6 pods - since this tutorial only deploys the STAC worker by default, expect it to report 3 failures (pod count, Landsat service, Sentinel service) here. Everything else passing confirms the deployment is healthy.
 
 Again, we can also check the status of the Kubernetes resources directly
 

@@ -13,14 +13,19 @@ Note the `quality_rules`{{}}: expressions over the issue counts collected from t
 
 ## Execute it against a real repository
 
-We analyse the EOEPCA Application Package Validation tool, a small public Python repository:
+We analyse the EOEPCA Application Package Validation tool, a small public Python repository. Set the boolean options explicitly because 2.1.0 omits `false`{{}} defaults when generating the workflow.
 
 ```bash
 RUN=$(
   curl -sS -X POST "$AQ_URL/api/pipelines/6/runs/" \
     -H "Authorization: Bearer $AQ_TOKEN" \
     -H "Content-Type: application/json" \
-    -d '{"parameters": {"clone_subworkflow": {"clone": {"repo_url": "https://github.com/EOEPCA/app-package-validation", "repo_branch": "main"}}}}'
+    -d '{"parameters": {
+          "clone_subworkflow": {"clone": {"repo_url": "https://github.com/EOEPCA/app-package-validation", "repo_branch": "main"}},
+          "bandit_subworkflow": {"bandit": {"verbose": false}},
+          "flake8_subworkflow": {"flake8": {"verbose": false}},
+          "pylint_subworkflow": {"pylint": {"verbose": false, "errors_only": false}},
+          "ruff_subworkflow": {"ruff": {"verbose": false}}}}'
 )
 export RUN_ID=$(echo "$RUN" | jq -r '.id')
 echo "$RUN" | jq 'del(.executed_cwl)'
