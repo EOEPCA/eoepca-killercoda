@@ -34,13 +34,7 @@ helm upgrade -i minio minio/minio \
   --create-namespace
 ```{{exec}}
 
-Apply additional ingress configuration:
-
-```bash
-kubectl -n minio apply -f ingress-plugin-config.yaml
-```{{exec}}
-
-We wait until the all pods in the `minio`{{}} namespace are ready:
+Wait for all pods in the `minio`{{}} namespace to become ready.
 ```
 kubectl --namespace minio wait pod --all --timeout=10m --for=condition=Ready
 ```{{exec}}
