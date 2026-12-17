@@ -13,7 +13,7 @@ Note the `quality_rules`{{}}: expressions over the issue counts collected from t
 
 ## Execute it against a real repository
 
-We analyse the EOEPCA Application Package Validation tool, a small public Python repository. Set the boolean options explicitly because 2.1.0 omits `false`{{}} defaults when generating the workflow.
+We analyse the EOEPCA Application Package Validation tool, a small public Python repository. Set the boolean options explicitly because 2.1.1 omits `false`{{}} defaults when generating the workflow.
 
 ```bash
 RUN=$(

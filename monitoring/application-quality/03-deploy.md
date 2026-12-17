@@ -10,7 +10,7 @@ bash apply-secrets.sh
 The Application Quality BB is deployed from the Helm chart in its GitHub repository. Clone it and update the chart dependencies:
 
 ```
-git clone --branch 2.1.0 https://github.com/EOEPCA/application-quality.git reference-repo
+git clone --branch 2.1.1 https://github.com/EOEPCA/application-quality.git reference-repo
 helm dependency update reference-repo/application-quality-reference-deployment
 ```{{exec}}
 
@@ -37,7 +37,7 @@ You should see three components running:
 - **application-quality-db** — PostgreSQL database
 - **application-quality-web** — the web portal
 
-On a fresh install, Application Quality 2.1.0 tries to create the admin account before the database migrations finish. Wait for the API to respond, then restart it once to create the account and check the tool catalogue.
+On a fresh install, Application Quality 2.1.1 tries to create the admin account before the database migrations finish. Wait for the API to respond, then restart it once to create the account and check the tool catalogue.
 
 ```
 source ~/.eoepca/state
@@ -48,8 +48,6 @@ kubectl rollout status deployment/application-quality-api -n application-quality
 curl --fail --show-error --silent --retry 30 --retry-all-errors --retry-delay 2 \
   "${APP_QUALITY_CLI_URL}/api/tools/" | jq
 ```{{exec}}
-
-If the API returns an empty list, the bundled pipelines may reference a missing user. This is a known issue in 2.1.0 and blocks the pipeline exercises.
 
 Now create the Keycloak client for Application Quality. The configuration script rendered it as a Crossplane `Client`{{}} resource:
 
